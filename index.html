@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RecargaAO</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:#ddd;display:flex;justify-content:center}
+.app{width:100%;max-width:420px;min-height:100vh;background:#f5f5f7;position:relative;padding-bottom:30px}
+.screen{display:none;padding:20px}
+.screen.active{display:block}
+.top{background:linear-gradient(135deg,#6a11cb,#2575fc);color:#fff;margin:-20px -20px 20px;padding:35px 20px;border-radius:0 0 25px 25px}
+h1{font-size:26px} h2{margin:15px 0}
+.saldo{font-size:34px;font-weight:bold;margin:10px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:15px 0}
+.card,.op,.valor{background:#fff;border:2px solid #eee;border-radius:15px;padding:18px;text-align:center;cursor:pointer;font-weight:bold}
+.selected{border-color:#6a11cb;background:#f0e8ff}
+input{width:100%;padding:16px;border:2px solid #ddd;border-radius:12px;font-size:18px;margin:10px 0;background:#fff}
+button{width:100%;padding:16px;border:0;border-radius:12px;background:#6a11cb;color:#fff;font-size:17px;font-weight:bold;cursor:pointer;margin-top:12px}
+.cancel{background:#fff;color:#333;border:2px solid #ddd}
+.voltar{background:none;color:#6a11cb;width:auto;padding:0;margin-bottom:15px}
+.linha{display:flex;justify-content:space-between;background:#fff;padding:16px;border-radius:12px;margin:8px 0}
+.sucesso{text-align:center;padding-top:70px}
+.check{width:90px;height:90px;background:#22c55e;color:#fff;font-size:50px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 20px}
+.aviso{width:90px;height:90px;background:#f59e0b;color:#fff;font-size:50px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 20px}
+small{color:#666}
+</style>
+</head>
+<body>
+<div class="app">
+
+<section id="inicio" class="screen active">
+<div class="top"><small style="color:#fff">Olá, bem-vindo ao</small><h1>RecargaAO</h1><p>Saldo disponível</p><div class="saldo" id="saldo">500.000kz</div></div>
+<div class="grid">
+<div class="card" onclick="ir('transferir')">💸<br>Transferir</div>
+<div class="card" onclick="ir('pacotes')">📦<br>Pacotes</div>
+<div class="card" onclick="ir('indisponivel')">📤<br>Enviar</div>
+<div class="card" onclick="ir('indisponivel')">🧾<br>Pagar</div>
+</div>
+<h2>Últimas Recargas</h2>
+<div class="linha"><span>Unitel - 923 000 000</span><b>500kz</b></div>
+<div class="linha"><span>Africell - 951 000 000</span><b>1.000kz</b></div>
+</section>
+
+<section id="transferir" class="screen">
+<button class="voltar" onclick="ir('inicio')">← Voltar</button>
+<h1>Fazer Transferência</h1>
+<label>Digite o número</label>
+<input id="numTransf" type="tel" inputmode="numeric" maxlength="9" placeholder="9__ ___ ___">
+<h2>Escolhe o valor</h2>
+<div class="grid" id="valores"></div>
+<label>Outro valor (kz)</label>
+<input id="outroValor" type="number" placeholder="Ex: 750">
+<button onclick="confirmarTransf()">Continuar</button>
+</section>
+
+<section id="confirmarTransf" class="screen">
+<button class="voltar" onclick="ir('transferir')">← Voltar</button>
+<h1>Confirmar Transferência</h1>
+<div class="linha"><span>Número</span><b id="cNum"></b></div>
+<div class="linha"><span>Valor</span><b id="cValor"></b></div>
+<div class="linha"><span>Taxa</span><b>0kz</b></div>
+<div class="linha"><span>Total</span><b id="cTotal"></b></div>
+<button onclick="pagar()">Confirmar e Pagar</button>
+<button class="cancel" onclick="ir('inicio')">Cancelar</button>
+</section>
+
+<section id="sucessoTransf" class="screen sucesso">
+<div class="check">✓</div><h1>Transferência Feita</h1>
+<p id="msgTransf" style="margin:15px 0"></p>
+<button onclick="ir('inicio')">Voltar ao início</button>
+<button class="cancel" onclick="alert('SMS enviado!')">Mandar SMS</button>
+</section>
+
+<section id="pacotes" class="screen">
+<button class="voltar" onclick="ir('inicio')">← Voltar</button>
+<h1>Pacotes</h1><p>Escolhe a operadora</p>
+<div class="grid" id="operadoras"></div>
+<button onclick="continuarPacote()">Continuar</button>
+</section>
+
+<section id="escolherPacote" class="screen">
+<button class="voltar" onclick="ir('pacotes')">← Voltar</button>
+<h1>Escolhe o pacote</h1><p id="opNome"></p>
+<div class="grid" id="listaPacotes"></div>
+<label>Digite o número</label>
+<input id="numPacote" type="tel" inputmode="numeric" maxlength="9" placeholder="9__ ___ ___">
+<button onclick="confirmarPacote()">Confirmar</button>
+</section>
+
+<section id="sucessoRecarga" class="screen sucesso">
+<div class="check">✓</div><h1>Recarga Feita</h1>
+<p id="msgRecarga" style="margin:15px 0"></p>
+<button onclick="ir('inicio')">Voltar ao início</button>
+</section>
+
+<section id="indisponivel" class="screen sucesso">
+<div class="aviso">!</div><h1>Função Indisponível</h1>
+<p style="margin:15px 0">Esta função está indisponível, já estamos a trabalhar nisso.</p>
+<button onclick="ir('inicio')">Voltar ao início</button>
+</section>
+
+</div>
+<script>
+let saldo=500000,valorSel=500,opSel='',pacoteSel='',precoSel=0;
+const fmt=n=>n.toLocaleString('pt-PT')+'kz';
+function ir(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');window.scrollTo(0,0)}
+[200,500,1000,2000,5000,10000,20000,50000,100000].forEach(v=>{
+let d=document.createElement('div');d.className='valor'+(v==500?' selected':'');d.textContent=fmt(v);
+d.onclick=()=>{valorSel=v;document.getElementById('outroValor').value='';document.querySelectorAll('#valores .valor').forEach(x=>x.classList.remove('selected'));d.classList.add('selected')};
+document.getElementById('valores').appendChild(d)});
+function confirmarTransf(){
+let num=document.getElementById('numTransf').value.trim();
+let outro=+document.getElementById('outroValor').value;
+if(num.length<9)return alert('Digite um número válido com 9 dígitos');
+if(outro>0)valorSel=outro;
+cNum.textContent=num;cValor.textContent=fmt(valorSel);cTotal.textContent=fmt(valorSel);
+ir('confirmarTransf')}
+function pagar(){
+if(valorSel>saldo)return alert('Saldo insuficiente');
+saldo-=valorSel;document.getElementById('saldo').textContent=fmt(saldo);
+msgTransf.textContent='Enviaste '+fmt(valorSel)+' para '+cNum.textContent;
+ir('sucessoTransf')}
+['Africell','Unitel','Movicel','ZAP','DSTV','Outros'].forEach(op=>{
+let d=document.createElement('div');d.className='op';d.textContent=op;
+d.onclick=()=>{opSel=op;document.querySelectorAll('.op').forEach(x=>x.classList.remove('selected'));d.classList.add('selected')};
+document.getElementById('operadoras').appendChild(d)});
+function continuarPacote(){
+if(!opSel)return alert('Escolhe uma operadora');
+if(opSel=='Outros')return ir('indisponivel');
+opNome.textContent=opSel;
+let lista=(opSel=='ZAP'||opSel=='DSTV')
+?[['1 Semana',2000],['2 Semanas',4000],['4 Semanas',7000],['1 Mês',8000],['1 Ano',80000]]
+:[['500MB',500],['1GB',2000],['2GB',4000],['3GB',6000],['5GB',10000]];
+listaPacotes.innerHTML='';pacoteSel='';
+lista.forEach(([nome,preco])=>{
+let d=document.createElement('div');d.className='valor';d.innerHTML=nome+'<br><small>'+fmt(preco)+'</small>';
+d.onclick=()=>{pacoteSel=nome;precoSel=preco;document.querySelectorAll('#listaPacotes .valor').forEach(x=>x.classList.remove('selected'));d.classList.add('selected')};
+listaPacotes.appendChild(d)});
+ir('escolherPacote')}
+function confirmarPacote(){
+let num=document.getElementById('numPacote').value.trim();
+if(!pacoteSel)return alert('Escolhe um pacote');
+if(num.length<9)return alert('Digite um número válido com 9 dígitos');
+if(precoSel>saldo)return alert('Saldo insuficiente');
+saldo-=precoSel;document.getElementById('saldo').textContent=fmt(saldo);
+msgRecarga.textContent=opSel+' - '+pacoteSel+' ('+fmt(precoSel)+') para '+num;
+ir('sucessoRecarga')}
+</script>
+</body>
+</html>
